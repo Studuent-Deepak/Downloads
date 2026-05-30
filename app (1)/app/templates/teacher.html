@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Session</title>
+</head>
+
+<body>
+
+<h2>Create Lecture Session</h2>
+
+<form action="/create_session" method="POST">
+
+    <label>Subject:</label>
+    <select name="subject" required>
+        <option value="DBMS">DBMS</option>
+        <option value="OS">OS</option>
+        <option value="CN">CN</option>
+    </select>
+
+    <br><br>
+
+    <label>Branch:</label>
+    <input type="text" name="branch" required>
+
+    <br><br>
+
+    <label>Division:</label>
+    <input type="text" name="division" required>
+
+    <br><br>
+
+    <label>Time Slot:</label>
+    <input type="text" name="time_slot" required>
+
+    <br><br>
+
+    <button type="submit">Generate QR</button>
+
+</form>
+
+</body>
+</html>

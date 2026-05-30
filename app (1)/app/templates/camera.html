@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+    <title>Attendance Verification</title>
+
+```
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f4f6f9;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        min-height: 100vh;
+    }
+
+    .container {
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        text-align: center;
+
+        width: 90%;
+        max-width: 350px;
+    }
+
+    h2 {
+        color: #333;
+        margin-bottom: 15px;
+    }
+
+    video {
+        width: 100%;
+        border-radius: 10px;
+        border: 3px solid #4CAF50;
+        margin-bottom: 15px;
+    }
+
+    button {
+        width: 100%;
+        background: #4CAF50;
+        color: white;
+        border: none;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #45a049;
+    }
+</style>
+```
+
+</head>
+
+<body>
+
+<div class="container">
+    <h2>LOOK IN CAMERA</h2>
+
+```
+<video id="video" autoplay playsinline></video>
+<canvas id="canvas" style="display:none;"></canvas>
+
+<button onclick="captureAndSend()">Mark Attendance</button>
+```
+
+</div>
+
+<script>
+const SESSION_ID = "{{session_id}}";
+const video = document.getElementById("video");
+
+// 🎥 Open camera
+navigator.mediaDevices.getUserMedia({
+    video: { facingMode: "user" }
+})
+.then(function(stream) {
+    video.srcObject = stream;
+})
+.catch(function(err) {
+    alert("Camera access denied or not supported.");
+});
+
+
+// 🔥 FINAL FIXED FUNCTION
+function captureAndSend(){
+
+    const canvas = document.getElementById("canvas");
+    const context = canvas.getContext("2d");
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    context.drawImage(video, 0, 0);
+
+    let image = canvas.toDataURL("image/jpeg");
+
+    // ✅ GET LOCATION WHEN BUTTON CLICKED
+    if (!navigator.geolocation) {
+        alert("Geolocation not supported");
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        function(position){
+
+            const latitude = position.coords.latitude;
+            const longitude = position.coords.longitude;
+
+            console.log("Location:", latitude, longitude);
+
+            // ✅ SEND DATA AFTER LOCATION RECEIVED
+            fetch("/verify", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    image: image,
+                    session_id: SESSION_ID,
+                    lat: latitude,
+                    lng: longitude
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                alert(data.message);
+            });
+
+        },
+        function(error){
+            alert("Location error: " + error.message);
+        },
+        {
+            enableHighAccuracy: true,
+            timeout: 10000,
+            maximumAge: 0
+        }
+    );
+}
+</script>
+
+</body>
+</html>

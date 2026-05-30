@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Lectures</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(to right, #eef2f3, #8e9eab);
+}
+
+/* Container */
+.container {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+/* Title */
+h2 {
+    text-align: center;
+    font-size: 28px;
+    margin-bottom: 20px;
+}
+
+/* Filters */
+.filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.filters input {
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+/* Table */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+th {
+    background: linear-gradient(to right, #36d1dc, #5b86e5);
+    color: white;
+    padding: 12px;
+    font-weight: 600;
+}
+
+td {
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+}
+
+/* Hover effect */
+tr:hover {
+    background: #f5faff;
+    transform: scale(1.01);
+    transition: 0.2s;
+}
+
+/* Button */
+.btn {
+    padding: 6px 12px;
+    border-radius: 20px;
+    color: white;
+    text-decoration: none;
+    font-size: 13px;
+    transition: 0.3s;
+}
+
+.view {
+    background: #00b09b;
+}
+
+.view:hover {
+    background: #008f7a;
+    transform: scale(1.1);
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>My Lectures</h2>
+
+    <!-- 🔥 FILTER INPUTS -->
+    <div class="filters">
+        <input type="text" id="subjectFilter" placeholder="Subject">
+        <input type="text" id="branchFilter" placeholder="Branch">
+        <input type="text" id="divisionFilter" placeholder="Division">
+        <input type="text" id="timeFilter" placeholder="Time">
+        <input type="text" id="dateFilter" placeholder="Date (YYYY-MM-DD)">
+    </div>
+
+
+<!-- ✅ ADD HERE -->
+    <div style="text-align:center; margin-bottom:15px;">
+        <input type="text" id="subjectDownload" placeholder="Enter Subject (e.g. DBMS)">
+    
+        <button onclick="downloadReport()" 
+            style="padding:8px 12px; background:#ff9800; color:white; border:none; border-radius:5px;">
+            Download Subject Report
+        </button>
+    </div>
+
+    <!-- TABLE -->
+    <table id="lectureTable">
+        <tr>
+            <th>Subject</th>
+            <th>Branch</th>
+            <th>Division</th>
+            <th>Time</th>
+            <th>Date</th>
+            <th>Action</th>
+        </tr>
+
+        {% for row in data %}
+        <tr>
+            <td>{{ row.subject }}</td>
+            <td>{{ row.branch }}</td>
+            <td>{{ row.division }}</td>
+            <td>{{ row.time_slot }}</td>
+            <td>{{ row.lecture_date }}</td>
+            <td>
+                <a href="/view_session/{{ row.session_id }}" class="btn view">View</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+</div>
+
+<!-- 🔥 FILTER SCRIPT -->
+<script>
+const filters = {
+    subject: document.getElementById("subjectFilter"),
+    branch: document.getElementById("branchFilter"),
+    division: document.getElementById("divisionFilter"),
+    time: document.getElementById("timeFilter"),
+    date: document.getElementById("dateFilter")
+};
+
+Object.values(filters).forEach(input => {
+    input.addEventListener("keyup", filterTable);
+});
+
+function filterTable() {
+    let rows = document.querySelectorAll("#lectureTable tr");
+
+    rows.forEach((row, index) => {
+        if (index === 0) return;
+
+        let cells = row.getElementsByTagName("td");
+
+        let subject = cells[0].innerText.toLowerCase();
+        let branch = cells[1].innerText.toLowerCase();
+        let division = cells[2].innerText.toLowerCase();
+        let time = cells[3].innerText.toLowerCase();
+        let date = cells[4].innerText.toLowerCase();
+
+        let match =
+            subject.includes(filters.subject.value.toLowerCase()) &&
+            branch.includes(filters.branch.value.toLowerCase()) &&
+            division.includes(filters.division.value.toLowerCase()) &&
+            time.includes(filters.time.value.toLowerCase()) &&
+            date.includes(filters.date.value.toLowerCase());
+
+        row.style.display = match ? "" : "none";
+    });
+}
+    function downloadReport() {
+    let subject = document.getElementById("subjectDownload").value;
+
+    if (!subject) {
+        alert("Enter subject name");
+        return;
+    }
+
+    window.location.href = "/download_subject_report/" + subject;
+}
+</script>
+
+</body>
+</html>
